@@ -19,7 +19,19 @@ def output_dir() -> str:
     return os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
 
 
+def image_kind(head: bytes) -> str:
+    if head.startswith(PNG_MAGIC):
+        return "png"
+    if head.startswith(JPEG_MAGIC):
+        return "jpeg"
+    return "unknown"
+
+
 def main() -> int:
+    if not os.path.isfile(SOURCE):
+        print(f"error: missing illustration at {SOURCE}", flush=True)
+        return 1
+
     outdir = output_dir()
     os.makedirs(outdir, exist_ok=True)
     dest = os.path.join(outdir, "entry.png")
@@ -27,10 +39,11 @@ def main() -> int:
 
     with open(dest, "rb") as fh:
         head = fh.read(8)
-    if not (head.startswith(PNG_MAGIC) or head.startswith(JPEG_MAGIC)):
+    kind = image_kind(head)
+    if kind == "unknown":
         print("warning: written file is neither PNG nor JPEG by magic bytes", flush=True)
         return 1
-    print(f"wrote {dest} ({os.path.getsize(dest)} bytes)")
+    print(f"wrote {dest} ({os.path.getsize(dest)} bytes, {kind})")
     return 0
 
 
